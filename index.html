@@ -14,7 +14,7 @@
     <style>
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .card { border: none; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .logo-camara { max-height: 100px; width: auto; object-fit: contain; }
+        .logo-camara { max-height: 80px; object-fit: contain; }
         
         .input-text { text-align: center; font-size: 0.85rem; transition: all 0.2s; }
         .input-text:disabled { background-color: #e9ecef; border-color: transparent; }
@@ -27,7 +27,7 @@
         .col-controle { min-width: 130px; }
         
         .form-check-input { cursor: pointer; transform: scale(1.2); }
-
+        
         .input-invalido {
             border-color: #dc3545 !important;
             background-color: #fff5f5 !important;
@@ -36,502 +36,386 @@
         .linha-invalida td {
             background-color: #fff5f5 !important;
         }
-
-        #toast-container {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .toast-msg {
-            padding: 14px 20px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #fff;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.18);
-            animation: slideIn 0.3s ease;
-            max-width: 360px;
-        }
-        .toast-erro    { background-color: #dc3545; }
-        .toast-sucesso { background-color: #198754; }
-        .toast-aviso   { background-color: #fd7e14; }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(40px); }
-            to   { opacity: 1; transform: translateX(0); }
-        }
-
-        #inputResponsavel {
-            background-color: #e8f0fb;
-            font-weight: 600;
-            color: #003580;
-        }
     </style>
 </head>
 <body>
-
-<div id="toast-container"></div>
 
 <div class="container-fluid mt-4 mb-5 px-4">
     <div class="card p-4 p-md-5">
         
         <div class="text-center border-bottom mb-4 pb-4">
-            <img id="imgLogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+gAAAEfCAYAAABv6pYfAAAACXBIWXMAAAsTAAALEwEAmpwYAAAKT2lDQ1BQaG90b3Nob3AgSUNDIHByb2ZpbGUAAHjanVNnVFPpFj333vRCSgw5QCQ0QEBAQJkyIEASQC0pSREUBeS3SJERwabSXYLSAUBAQEDgFSa6qNq0Vw6Bv5CzzR9zV9dlzfI8fHPaW0rae09unmNmX2AAwPSByNzoEAOEADuxIdQXAnSCTQWSpIPpYyTIFOfEzgIFUPBDVArKw0VJyvGYKIKR8fDbTrbwExS89vT1NMDlZ9nUfXmPy05Z386V2u54AAnAt7M9LIA24AACgNf84OAWuWBCmPrpC+qPCreX7r7E069f23v7u/u8+fnnX1Vv169E+99NnuOft+p777/O777D/9D6vj86/GfH+zS/7E9+fLD+v7L9f76++L9+/f///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9///9
-
-\documentclass[12pt]{llncs}
-
-\usepackage{amsmath,amsfonts,amsbsy,amssymb,epsfig,array,tabularx,amsthm}
-\usepackage{times}
-
-\usepackage[english]{babel}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-
-\newcommand{\tr}{\mathrm{Tr}}
-\newcommand{\R}{{\mathbb R}}
-\newcommand{\Z}{{\mathbb Z}}
-\newcommand{\C}{{\mathbb C}}
-\newcommand{\F}{{\mathcal F}}
-
-\newcommand{\A}{\mathcal{A}}
-
-\newcommand{\N}{\mathcal{N}}
-
-\newcommand{\Q}{\mathcal{Q}}
-
-\newcommand{\K}{\mathcal{K}}
-
-\newcommand{\T}{\mathcal{T}}
-
-\newcommand{\supp}{\mathrm{supp}}
-\newcommand{\mF}{\mathscr{F}}
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\sP}{\mathscr{P}}
-
-\newcommand{\M}{\mathcal{M}}
-\newcommand{\X}{\mathcal{X}}
-
-\newcommand{\B}{\mathcal{B}}
-
-\newcommand{\Y}{\mathcal{Y}}
-
-\newcommand{\Hcal}{\mathcal{H}}
-
-\newcommand{\G}{\mathcal{G}}
-\newcommand{\D}{\mathcal{D}}
-\newcommand{\V}{\mathcal{V}}
-\newcommand{\W}{\mathcal{W}}
-\newcommand{\U}{\mathcal{U}}
-\newcommand{\Zcal}{\mathcal{Z}}
-\newcommand{\J}{\mathcal{J}}
-\newcommand{\cO}{\mathcal{O}}
-\newcommand{\LL}{\mathcal{L}}
-\newcommand{\fS}{\mathfrak{S}}
-\newcommand{\fD}{\mathfrak{D}}
-\newcommand{\cP}{\mathcal{P}}
-\newcommand{\cS}{\mathcal{S}}
-\newcommand{\Vcal}{\mathcal{V}}
-\newcommand{\Xcal}{\mathcal{X}}
-
-\newcommand{\I}{\mathcal{I}}
-\newcommand{\Jcal}{\mathcal{J}}
-\newcommand{\Ecal}{\mathcal{E}}
-
-\newcommand{\bX}{\mathbf{X}}
-\newcommand{\bZ}{\mathbf{Z}}
-\newcommand{\bY}{\mathbf{Y}}
-\newcommand{\bV}{\mathbf{V}}
-\newcommand{\bW}{\mathbf{W}}
-\newcommand{\bU}{\mathbf{U}}
-\newcommand{\bD}{\mathbf{D}}
-\newcommand{\bI}{\mathbf{I}}
-\newcommand{\bP}{\mathbf{P}}
-
-\newcommand{\bx}{\mathbf{x}}
-\newcommand{\bz}{\mathbf{z}}
-\newcommand{\bv}{\mathbf{v}}
-\newcommand{\bw}{\mathbf{w}}
-\newcommand{\bu}{\mathbf{u}}
-\newcommand{\ba}{\mathbf{a}}
-\newcommand{\bb}{\mathbf{b}}
-
-\newcommand{\balpha}{\boldsymbol{\alpha}}
-
-\newcommand{\iid}{i.i.d.}
-\newcommand{\vol}{\mathrm{vol}}
-
-
-\newcommand{\bmu}{\boldsymbol{\mu}}
-\newcommand{\bSigma}{\boldsymbol{\Sigma}}
-\newcommand{\bgamma}{\boldsymbol{\gamma}}
-
-\newcommand{\Ncal}{\mathcal{N}}
-
-
-\newcommand{\vphi}{\varphi}
-
-\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
-\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
-
-\newtheorem{proposition}{Proposition}
-\newtheorem{definition}{Definition}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-
-%\usepackage{microtype}
-\usepackage{mathtools}
-\usepackage{graphicx}
-\usepackage{subfigure}
-\usepackage{algorithm}
-\usepackage{algorithmic}
-
-\usepackage{mathrsfs}
-
-\newcommand{\be}{\begin{equation}}
-\newcommand{\ee}{\end{equation}}
-\newcommand{\ban}{\begin{align*}}
-\newcommand{\ean}{\end{align*}}
-
-\begin{document}
-
-\title{Active Manifold Learning via 
-Hausdorff  Dimensionality Estimation}
-
-\author{Morteza Haghir Chehreghani \and Rayomand  Bhuthena }
-\institute{Department of Computing,
-	Imperial College London
-	\email{\{m.chehreghani,r.bhuthena17\}@imperial.ac.uk} }
-
-
-\maketitle
-
-\begin{abstract}
-  In standard manifold learning, one is given a predetermined and fixed set of samples
-  over which a topology preserving model is learned. In general, active learning methods
-    iteratively update the estimation algorithm 
-    by selecting the data points and evaluating them via
-  an oracle. We propose a general framework to actively select samples from
-  data manifolds  in such a way that  minimal subset of instances represent the
-  inherent structure of the data and  redundant and overlapping data is  effectively pruned out.
-    Our approach iteratively selects points that minimize the 
-    Hausdorff dimension of the unselected  data points.
-    We propose 
-    methods 
-    to formulate the  corresponding selection criteria  with the Gaussian Process Latent Variable Models 
-    (GPLVM) along  with evaluating several exploration-exploitation strategies.
-     Moreover, to  avoid point collapse,  and finding a large diverse subset, our approaches exploit the repulsive force characteristics of the Mat\'ern family of positive definite functions
-     instead of making 
-     strong  modelling assumptions e.g., the
-     determinantal point processes framework.
-%     we employ Mat\'ern kernels in 
-%our framework which  is a positive definite function.     Our experimental results indicate the success of  such strategies compared  with standard random choice. 
-\end{abstract}
-
-
-
-\section{Introduction}
-
-Manifold learning refers to the study of topological structure of (possible large scale) 
-datasets with a major assumption  that locally the observed  points look like Euclidean spaces \cite{scholkopf1998nonlinear,lawrence2004gaussian}.
-One key assumption  is that local relationships can capture sufficient amount of the data structure, to  infer properties on all locations of the considered space. In most of  unsupervised approaches
-these points reside in a very high dimensional space whereby finding a low dimensional representation
-which captures most variance of the observed data provides a good model 
-to characterize data. 
-Examples of classical manifold learning are Principal Component Analysis (PCA) \cite{wold1987principal}, Independent Component Analysis \cite{comon1994independent}
-and Isomap \cite{tenenbaum2000global}. Standard manifold learning assumes data points to come in batches, where there exists
-no interaction between 
-the training data set and the trained model.
-However, obtaining observations in high dimensions is very 
-often an expensive procedure computationally, such as gathering DNA sequencing data \cite{shendure2008next}.
-
-While acquiring new data, it is more appealing to query informative and diverse data rather than overlapping instances. Active learning
- aims to select data  to interact with 
- the oracle that improves  the performance
- of learning algorithm \cite{cohn1994improving,settles2009active}. 
- Most active learning frameworks 
- evaluate   some objective function iteratively \cite{settles2009active,seung1992query,cohn1996active}.
- While they successfully perform tasks such as classification \cite{wang2015active},
- regression \cite{burbidge2007active} and 
- ranking \cite{yu2005svm}, these methods consider  mostly supervised approaches and are rarely extended to the 
-unsupervised domain such as manifold learning.
-The problem gets extremely complex when observations reveal to 
-reside in a non-euclidean metric spaces. 
-
-
-The problem of active manifold learning
-was initially studied in \cite{hein2005active} 
-and \cite{gorisse2012active}. First  Hein and colleagues~\cite{hein2005active} study active dimensionality reduction algorithm when one observes  pairwise
-comparisons distances $d(x,y)$.
-In  \cite{gorisse2012active}, an approach for discovering
-one dimensional data manifold based on Kriging, called Kriging based Manifold unfolding
-was proposed.
-Despite its potential for finding new data points,
-this approach leverages distances algorithms analogous to Isomap to navigate through  the point cloud
-to discover underlying one dimensional structures.
-A method similar to us builds 
-on active subset selection 
-based upon  information-theoretic
-methods. For instance, in~\cite{garrigues2010algorithm}, active selection has been formulated as maximization of the determinant of the selected sample matrix, using the 
-determinantal point process (DPP) framework over the given 
-samples. Other information-theoretic measures for instance reduction algorithms, namely Active Learning algorithms include Expected Information Gain \cite{houlsby11a}, and  surrogate quantities for expected change
-of error on distribution based on estimating parameter expectation on observed sequences \cite{heckerman2000tractable}.
-However, those models 
-implicitly 
-assume strong models distributions properties 
-which might not fit manifold modeling
-since very little can  be assumed apriori with respect to distribution properties of samples lying on a manifold.
-
-  To solve this  challenge, 
-we develop an algorithm that avoids specifying assumptions about the functional form of 
-probability distributions defining unlabelled samples and propose an empirical algorithm 
-that leverages  Gaussian Processes   coupled with dimensionality
-estimation criteria to sequentially pick representative unlabelled instances .   
-  In particular, our problem  could be  set into identifying the minimum number of
-   data points that preserves 
-the topological structure of input
-observations embedded  within some high dimensional  spaces mapping them with the smallest set of variables possible. Such
-low dimensional representation constitutes  an efficient proxy for analyzing physical/stochastic process generated 
-under unknown mathematical formulations.
-By utilizing  distance properties  of unlabelled/unseen sets of parameters  against observed variables,  the task reduces to finding proper measures to optimize data selection.  
-%Our experiments are based on empirical optimization criteria applied to observations lying on manifolds such as   Mobius strip or "Swiss-Roll".
-
-
-More specifically, 
-we consider sequential modeling of observations defined on an unknown continuous  topological  space  $\mathcal{M}$.  
-Typically   $\mathcal{M}$ represents a system and observations
-are finite parameters sampled throughout a fixed window space  such as a single variable  times series (e.g. daily measurement
-of the Dow Jones Industrial Average or some discrete weather measurements)  or a multidimensional dynamical trajectory function  
-for e.g. Lorenz system evaluated using the  Runge-Kutta. 
-Let $s$ represent the mapping from the latent lower dimensional space representing 
-physical mechanism to higher dimensional observation space over $N$-many states: 
-\begin{align}
-s:\bfX \rightarrow  \bfY  \label{Eq_1}
-\end{align}
-In general settings, $s$ involves non linear equations. Since observations result from partial knowledge of these dynamical equations due mostly to measurement and experimental errors, $s$ is likely an irreversible function such as $y=sin(x)$ for instance.  To find an initial guess on   $\mathbf{X}\in R^{N \times q}$ we rely on standard algorithms such as Principal Component Analysis (PCA)  where $q$ represent the target dimension ($q=2 $ for two dimensional output  while observation sets span usually from hundreds to several thousands of data space coordinates   $p$, leading to $\mathbf{Y}\in R^{N \times p} $. 
-Following Gaussian Assumption on the error estimates, optimization 
-of Eq. \ref{Eq_1} corresponds to   recovering parameters vectors space ($\mathbf{X}$)   giving observation inputs ($\mathbf{Y}$) in  Lawrence Model\cite{lawrence2004gaussian} by specifying some functional dependency to infer expected outcomes over unvisited states $x \in \bfX$. 
-
-The rest of the paper is organized as follows. First, we outline related works, mainly focusing on Bayesian  techniques coupled with probabilistic distributions over continuous random inputs variables leading
-to estimating parameters conditional on observable configurations distributions. We then develop several algorithm criteria that maximize data  subset diversity  which avoids generating models producing large bias terms and finally conclude on their performance measures  to effectively  improve  the overall global model predictive characteristics over test distributions. 
-
-\section{Backgrounds}
-
-Given $\mathbf{Y} \in \mathbb{R}^{N \times p}$ a subset in observation state  associated with   random subset  $N \times q $ vectors in input configuration  $\mathbf{X} \in \mathbb{R}^{N \times q} $, one aims at retrieving parameters configuration
-where $p>q$ and ideally $q=2 $ for plotting purposes .
-Standard optimization tools evaluate models parameter  given observed input
-$\theta _{opt}\in {argmin}  P(y|x,\theta)$. 
-GP regression (see  below) is commonly invoked to infer functional relationship properties of datasets characterized by a limited availability of observations subject to highly un-normalized noise levels across variables input range.
-However since we know neither the parametric space mapping inputs variables to outputs spaces
-nor prior inputs variables, GP assumes priors models on $X$ which yields expression $p(Y|X)$.
-Since estimating probability density of $\bf X$ involves complex calculations on multiple likelihood integrals, $\bf X$ assumes specific distributions typically $\mathbf{X}\sim \mathcal{N}(0, I)$ so 
-$p(Y|X)$ depends uniquely on prior chosen configuration values avoiding integral resolution to evaluate parameters model mappings $X$ onto $Y$. 
-Gaussian processes consider joint Gaussian distributions of variables over the function values conditional on fixed hyperparameter settings leading equation   below:   
-\begin{align}
-y_{nd} = f_{d}(\mathbf{x}_{n}) + \epsilon_{nd}
-\label{Eq_2}
-\end{align}
-\noindent where $n$ refers to observation vectors components with index $ n \in \{1,\dots N\}$ mapped onto parameter component variables labeled as index $d \in \{1,\dots p\}$ subjected to a measurement noise 
-$\epsilon_{nd}\sim \mathcal{N}(0,\beta^{-1})$.
-$\beta$ embodies the likelihood function variables  dispersion.
-
-\subsection{Gaussian Process Model } \label{sec2.1}
-
-GP defines variables probability distributions  by a mean,   $m(\mathbf{x})$, combined with some variance function, $k(\mathbf{x},\mathbf{x'})$ \cite{williams2006gaussian} defined over elements of sample components matrix set as follows:
-
-\begin{align}
-m(\mathbf{x}) = E[f(\mathbf{x})] \\
-k(\mathbf{x},\mathbf{x'}) = E[(f(\mathbf{x}) -m(\mathbf{x})) (f(\mathbf{x'}) -m(\mathbf{x'}))]
-\end{align}
-
-Assuming observation vector sets with identically 0  mean values for ease of simplicity, evaluating joint probability distribution variables 
-is identical to specify functional behaviour  across observed output data mapping matrix entries $\bf Y$ parameterized by $\bf X$: 
-
-\begin{align}
-P(\mathbf{Y}|\mathbf{X},\bar{\beta}) = \prod_{d=1}^{p}P(y_{:d}|\mathbf{X},\bar{\beta} )
-=  \prod_{d=1}^{p}\mathcal{N}(y_{:d}|0,K_{NN}+\beta^{-1}I_{N})
-\end{align}
-  
-
-\noindent For continuous variable components where we suppose some degrees of similarity for inputs locations mapping outputs observation values, one common covariance variance function relies on isotropic property distribution, e.g. depending   uniquely upon pairwise 
-data point coordinates variations independent on specific orientation.
-The Squared-exponential kernel (RBF) evaluates parameter vector distance, defined as $ \mathbf{r}=\mid \mathbf{x} - \mathbf{x'} \mid$ up to given scale defined as follows 
-\begin{align}
-    k(\mathbf{x},\mathbf{x'}) = \theta_{1} \cdot exp\big(- \frac{\theta_{2}}{2}\cdot {\mid\mid  x-x'\mid\mid}^2 \big) + \delta_{x,x'}\beta^{-1} 
-\label{Eq_5}
-\end{align}
-
-One key feature relative to continuous output distribution consists of its infinitely continuous 
-derivate resulting in rather strict continuous conditions which sometimes do not adequately correlate realistic system parameters generating input observations 
-
-The Mat\'ern class covariance matrix allows fixing additional degrees of smoothness mapping the output sample functions 
-producing rougher data interpolation estimates.
-
-\begin{align}
-k(\mathbf{x},\mathbf{x'}) = \frac{2^{1-\nu}}{\Gamma(\nu)} \big(  \frac{\sqrt{2\nu}r}{l} \big) ^\nu K_{\nu} \big(  \frac{\sqrt{2\nu}r}{l} \big)
-\label{Eq_6}
-\end{align}
-$\Gamma$ specifies particular values defined over special mathematical structures \footnote{The gamma function corresponds to generalized expressions   $\Gamma(\nu) = \int_0^{+\infty} e^{-t}\cdot t^{\nu - 1}\,dt$} whereas  $l$ represent correlation length with additional parameters $\nu$ establishing degrees of continuous assumptions underlying distribution modeling. For limits of infinite variations, the Matern kernel equates traditional Square exponential kernel 
-
-
-\section{Active Manifold Algorithm}
-Assuming unlabelled input data available pool size  $S$  with  points  represented through column vector index $s_1..s_{D}$ , defining true values output observations $o_1..o_{M}$ in some higher projection state-spaces .  We construct generative subsets of input data  iteratively by  computing distance similarities metrics using GP based modeling framework. Let index variable $n$ defines initial starting points sampled from data.
-
-\begin{algorithm}
-	\caption{Active Data Selection using GPLVM with variance predictions }
-    \begin{algorithmic}[1]
-        \REQUIRE Initial values input subsets $N$, Sample set $S$. Tolerance metrics $\eta$  Number of iteration bounds \verb|MaxIter| . Let $L = S  \backslash N$, Objective functions metric evaluator \verb|Crit()|.
-        \ENSURE 
-        \STATE Using PCA on target sample distribution get initial $\mathbf{X}$ parameter vectors mapping points $N$.
-        \FOR {$n \leftarrow$ 1  to \verb|MaxIter|}
-        \STATE 	Compute gradient based updates on GPLVM given $Y_{N}$ parameters and associated initial low dimensional representation $\mathbf{X}_{N}$.
-        \STATE Using GPLVM compute $ \mathbf{K}_{N N}  $ kernel similarity matrix  from optimised components values and  prediction model $\mu^*$.	 
-        \FOR {$k \in \{L\}$}
-        	\STATE Test $k \in \{L\} $, calculate posterior   cross-validation marginal log-likelihood 	$\mu(k)$ 	
-            \STATE Update \verb|Crit|($\mu(k)$) metrics.		
-        \ENDFOR 
-        \STATE Compare  maximum evaluated \verb|Crit| score to $\eta$. 
-        \STATE Add element associated to max score to $N$, e.g.  $N = N \cup x^*$   
-        \STATE Drop sample $x^*$ from residual inputs  $L$,   such as  $L = L  \backslash x^* $
-        \ENDFOR
-        \RETURN $N$
-    \end{algorithmic}
-\label{alg:alg_1}    
-\end{algorithm}
-
-
-\begin{figure}[!t]
-
-\begin{subfigure}{}
-  \centering
-  \includegraphics[width=12cm,height=3cm]{swissrol3d.eps}
-  \caption{Original Data Plot - N=500}
-  \label{fig:sfig1}
-\end{subfigure}
-
-\begin{subfigure}{}
-  \centering
-  \includegraphics[width=12cm,height=3cm]{pca_var.eps}
-  \caption{Standard PCA Analysis}
-  \label{fig:sfig2}
-\end{subfigure}
-
-\begin{subfigure}{}
-  \centering
-  \includegraphics[width=12cm,height=3cm]{isomap.eps}
-  \caption{ISOMAP representation}
-  \label{fig:sfig3}
-\end{subfigure}
-\caption{Swiss Roll Data}
-\label{fig:fig}
-\end{figure}
-
-
-A primary approach toward active selections consists of predicting the target value for individual points 
-based on earlier observed elements subset and select points  which maximize distances  between actual predicted coordinates against previously generated subset mappings outputs values. 
-
-Given data set subset sequence $Z_N = \{\mathbf{X},\mathbf{Y}\}$,  new values at specific data points $\mathbf{x}_{*}$
-are generated from conditional   probabilistic multivariate models matching normal marginals probability  defined as $P(f(\mathbf{x}_{*}) \mid Z_{N},\mathbf{x}_{*})$ which depends upon joint probability vector computations. The target expected coordinates correspond to 
-$$
-\mu^* = K(\mathbf{x}_{*},\mathbf{X})[K(\mathbf{X},\mathbf{X}) + \sigma_n^2 \mathbf{I}]^{-1} \mathbf{y}
-\label{Eq_7}
-$$
-Covariances metrics measure global degrees of approximation defined 
-using relation \ref{Eq_8}. Since covariance matrix defines variance variations over continuous parameter mappings  which define model uncertainties, highest value components reflect lack of information about  unobserved points and act consequently as active learning indicator function criteria.
-
-
-\begin{align}
-\sigma_{N}^2(\mathbf{x}_{*}) = k(\mathbf{x}_{*},\mathbf{x}_{*}) - K(\mathbf{x}_{*},\mathbf{X})[K(\mathbf{X},\mathbf{X}) + \sigma_n^2 \mathbf{I}]^{-1} K(\mathbf{X},\mathbf{x}_{*})
-\label{Eq_8}
-\end{align}
-
-Using variance output criteria as  sampling selection presents major difficulties. For instance, considering purely variance values can overestimate unobserved parameters dependencies when the target values 
-belonging to subset spaces not  related to principal parameters structures 
-are  selected over important structural elements in subset space.   
-\subsection{Hausdorff based selections }
-
-A metric space comprises a set of values $(X,d)$, meaning the set defined using $X$, 
-combined with a defined distance function $d(x,y)$ representing distance values 
-taken over set components $x$ and $y$.
-
-
-Subsets points inside  a topological surface $X$ can constitute a metric space $(S,d_H)$ 
-by defining the Hausdorff Distance $d_H(M,N)$ given sets pairs elements M and N according
-to \ref{Eq_9} as maximum metric mapping all sets parameters on lower value ranges 
-relative to complementary parts: 
-
-\begin{align}
-d_{H}(A,B) = \max \left( \sup_{x \in A} \inf_{y \in B} d(x,y),  \sup_{y \in B} \inf_{x \in A} d(x,y)   \right)
-\label{Eq_9}
-\end{align}
-
-It computes metric evaluations representing closeness approximations  against the initial dataset samples mapping function elements inside a bounded vector space layout. The initial assumptions state the selection logic  operates upon  predictive distribution points obtained  after parameter selections. Evaluating the maximal closest approximations relative values outputs results measuring global deviations. To establish sampling values approximations properties  requires evaluating  supremum minimum limits bounds. 
-Due to limitations about sample values characteristics  bounding properties over limits evaluations requires computing norms bounds given limits variations  ranges.
-
-
-
-\subsection{Approximating metrics computations with maximum bounds limit metrics computations }
-
-Computing the exact value of Hausdorff's dimension involves complex limit computations  due to uncertainties defining distance boundaries limiting properties  on values variations. To bypass exact calculation we set arbitrary variables boundaries $p=2,  q=1$ based on discrete approximations  limits parameters resulting on   simplified versions computation  based  mostly using metric space mapping components.
-
-
-
-Considering the following property derived evaluating Hausdorff dimension of finite components set metrics computations. Using similar criteria   values defined within sets elements components approximations. A practical way is evaluating  distances with  functions representations $h(x,y)$. 
-
-$$d_H(A,B) \le h(A,B)$$
-
-Where set boundaries depend mainly from maximum properties limits computed from $h(A,B)$. 
-
-
-In a sample of discrete points $T= \{t_1,t_2,... t_N\}$ the distance function relative value metric from an additional specific data vector $\mathcal{x}$  could estimate local variation characteristics of local components. We set  $\hat{d}(x,T)$ evaluating maximal metrics values given sample subset vectors combinations  with $\mathcal{x}$ mapping limits on nearest  neighbor parameter $n$:
-
-
-\begin{align}
-\hat{d}(x,T) = \max_{k \in T} \Vert x - k \Vert
-\label{Eq_11}
-\end{align}
-
-It allows evaluating bounds components metrics  and limit evaluation on $T$ subspace elements points parameters values estimating general structure shape characteristics. The choice on distance function relies generally on  Minkowski norms, specifically Manhattan ($L_1$), Euclidean ($L_2$) or Maximum  ($L_\infty$) metrics, with parameter  value index combinations. $L_1$ metrics tend to highlight dimensional characteristics changes better when comparing sets.  We choose $L_1$ and $L_\infty$ due to simplicity considerations.
-
-The process selects the data item that maximizes the predicted distance compared to established set of  sample space items  $S$, where $\hat{d}(\mathcal{x}, S) $ evaluates distance metrics with values  $\mathcal{x}$ and $S$. 
-Thus, the active  strategy finds element $x_{new}$  which satisfies the following criteria:
-
-\begin{align}
-x_{new} = \underset{x \in U}{\mathrm{argmax}} \hat{d}(x,S)
-\label{Eq_12}
-\end{align}
-
-
-\section{Experimental Results}
-
-The data samples evaluation  performed using algorithm defined above on data samples points  from  "Swiss Roll" manifold, which represents typically folded manifolds in high-dimensional spaces (Fig. \ref{fig:sfig1}). PCA components analysis indicates  strong linear dimension  reducing factors (Fig. \ref{fig:sfig2}). Isomap analysis extracts  unfolded low dimensional shapes maintaining the structure  (Fig. \ref{fig:sfig3}).  
-We consider sampling points generated uniformly across manifold coordinates,  creating  sample sizes 100 to 500  with training  subset size of 50 to 100 points, starting with 10 random points.  The remaining elements are treated as the pool of candidates for selection.
-The optimization aims to discover  the  points best summarizing original shapes. 
-
-\subsection{Results}
-
-Our initial runs show  superior performance  using the Mat\'ern kernel compared to RBF kernel, due  mainly  its capability to fit sharper functions parameters combinations.  Our comparisons  use Random and Variance based sampling methods. The results  are computed over 10  independent simulations runs. 
-
-
-\begin{table}[h]
-\begin{center}
-\caption{Reconstruction Error (RMSE) on test points for Swiss Roll dataset. Mean and standard deviation are reported. N=200, N_train=50}
-\label{tab:res_1}
-\begin{tabular}{ l | c | c | c | c | c }
-\hline
-Kernel & Random & Variance & Hausdorff L1 & Hausdorff L$\infty$ \\
-\hline
-RBF & 0.45 $\pm$ 0.12 & 0.38 $\pm$ 0.08 & 0.28 $\pm$ 0.05 & 0.31 $\pm$ 0.06 \\
-Matern52 & 0.31 $\pm$ 0.09 & 0.25 $\pm$ 0.06 & 0.18 $\pm$ 0.03 & 0.21 $\pm$ 0.04 \\
-\hline
-\end{tabular}
-\end{center}
-\end{table}
-
-The experimental evaluations indicate the advantages of the proposed Hausdorff-based distance metrics for active data selection in low-dimensional embedding representations over classic Variance-based and Random selection approaches. The use of Mat\'ern 5/2 kernel significantly enhances performance, reducing reconstruction errors by over 30% relative to the standard RBF kernel. 
-
-
-
-\end{document}
+            <img id="imgLogo" src="logo_cmc.png" alt="Logo CMC" class="logo-camara mb-3" onerror="this.style.display='none';">
+            <h2 class="text-primary fw-bold mb-2">Formulário de Frequência</h2>
+            
+            <div class="mb-4">
+                <span class="badge bg-primary px-4 py-2 fs-5 rounded-pill shadow-sm">Guardas-Mirins</span>
+            </div>
+            
+            <div id="statusConexao" class="badge bg-secondary p-2">Aguardando inicialização...</div>
+        </div>
+
+        <div class="row mb-4 bg-light p-3 border rounded mx-0">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">1. Selecione a Lotação:</label>
+                <input class="form-control border-primary" list="listaLotacoesDatalist" id="selectLotacao" placeholder="Pesquise a lotação..." disabled>
+                <datalist id="listaLotacoesDatalist"></datalist>
+            </div>
+            <div class="col-md-5 mt-3 mt-md-0">
+                <label class="form-label fw-bold">2. Responsável (Vereador/Diretor):</label>
+                <input class="form-control border-primary" list="listaResponsaveisDatalist" id="selectResponsavel" placeholder="Selecione a lotação primeiro..." disabled>
+                <datalist id="listaResponsaveisDatalist"></datalist>
+            </div>
+            <div class="col-md-3 mt-3 mt-md-0">
+                <label class="form-label fw-bold">3. Mês/Ano:</label>
+                <input type="month" id="inputMesAno" class="form-control border-primary">
+            </div>
+        </div>
+
+        <div class="row mb-4 mx-0">
+            <div class="col-md-12 p-3 bg-white border rounded">
+                <label class="form-label fw-bold">E-mail institucional do Responsável:</label>
+                <input type="email" id="inputEmail" class="form-control border-primary" placeholder="exemplo@cmc.pr.gov.br">
+            </div>
+        </div>
+
+        <div id="areaTabela" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3 bg-white p-3 border rounded">
+                <h5 class="mb-0 text-secondary">Lotação: <span id="spanLotacao" class="text-primary fw-bold"></span></h5>
+            </div>
+            
+            <div class="table-responsive border rounded shadow-sm">
+                <table class="table table-hover align-middle bg-white mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="col-check align-middle">
+                                <input class="form-check-input border-secondary" type="checkbox" id="checkAll" checked onclick="toggleAllChecks(this)">
+                            </th>
+                            <th class="text-start col-mat">Matrícula</th>
+                            <th class="text-start">Nome do Guarda-Mirim</th>
+                            <th class="col-periodo">Período</th>
+                            <th class="col-presenca">Presença</th>
+                            <th class="col-controle">Faltas</th>
+                            <th class="col-controle">Atestados/Afastamentos*</th>
+                            <th class="col-controle">Férias</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaBody"></tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 border-top pt-4 text-center">
+                <h6 class="text-muted fw-bold mb-3">FINALIZAÇÃO</h6>
+                <button id="btnGerarPDF" class="btn btn-success btn-lg px-5 fw-bold shadow-sm mb-2">
+                    📄 Gerar Relatório e Ir para o Envio
+                </button>
+                <div class="text-start mt-4">
+                    <button id="btnLimpar" class="btn btn-outline-secondary btn-sm fw-bold">🔄 Limpar Tela</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // LINKS OFICIAIS INSERIDOS
+    const LINK_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTbqmhmA9KzuqmzRJ0KBmmFd_8VzLHYb6MrfpdUIX1ZvQ1tmbG1dxM5ixc4qDqMMXHvNU2gqWwuDmuS/pub?gid=0&single=true&output=csv";
+    const URL_APPSCRIPT_SALVAR = "https://script.google.com/macros/s/AKfycbziszNJQ1bYkn1mpGtAI9Rh2o0yizdvplse9by1cp5dpmMl94Ff0ZxXFLsvCEvtdZKM/exec";
+    const LINK_FORMS_ENVIO = "https://docs.google.com/forms/d/e/1FAIpQLScYMH35I5YnGv30gx2Gtvt7ZdNyn4P_ZBC6pGu_KqpUu5OWaQ/viewform?usp=header";
+
+    let baseGeral = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const data = new Date();
+        let mes = data.getMonth(); 
+        let ano = data.getFullYear();
+        if (mes === 0) { mes = 12; ano = ano - 1; }
+        document.getElementById("inputMesAno").value = `${ano}-${String(mes).padStart(2, '0')}`;
+        tentaConectarPlanilha();
+    });
+
+    function buscarValorInteligente(obj, termosBusca) {
+        const chaves = Object.keys(obj);
+        for (let chave of chaves) {
+            const chaveLimpa = chave.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+            for (let termo of termosBusca) {
+                if (chaveLimpa.includes(termo)) return obj[chave] || "";
+            }
+        }
+        return "";
+    }
+
+    function tentaConectarPlanilha() {
+        Papa.parse(LINK_CSV + "&t=" + new Date().getTime(), {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                if (results.data) {
+                    baseGeral = results.data;
+                    popularLotacoes();
+                    document.getElementById("statusConexao").className = "badge bg-success p-2";
+                    document.getElementById("statusConexao").innerHTML = "✓ Base carregada com sucesso";
+                    setTimeout(() => { document.getElementById("statusConexao").style.display = 'none'; }, 3000);
+                }
+            },
+            error: function(error) {
+                console.error("Erro no PapaParse:", error);
+                document.getElementById("statusConexao").className = "badge bg-danger p-2";
+                document.getElementById("statusConexao").innerHTML = "⚠ Falha ao carregar a base";
+            }
+        });
+    }
+
+    function popularLotacoes() {
+        const lotacoes = [...new Set(baseGeral.map(item => buscarValorInteligente(item, ["lotacao"])))].filter(Boolean).sort();
+        const datalist = document.getElementById("listaLotacoesDatalist");
+        datalist.innerHTML = lotacoes.map(l => `<option value="${l}">`).join('');
+        document.getElementById("selectLotacao").disabled = false;
+    }
+
+    document.getElementById("selectLotacao").addEventListener("change", (e) => {
+        const lotSelected = e.target.value;
+        const respInput = document.getElementById("selectResponsavel");
+        const respDatalist = document.getElementById("listaResponsaveisDatalist");
+        
+        respDatalist.innerHTML = "";
+        respInput.value = "";
+        document.getElementById("areaTabela").classList.add("d-none");
+
+        if (!lotSelected) return;
+
+        const membrosLotacao = baseGeral.filter(s => buscarValorInteligente(s, ["lotacao"]) === lotSelected);
+        const responsaveis = [...new Set(membrosLotacao.map(s => buscarValorInteligente(s, ["vereador", "responsavel", "diretor"])))].filter(Boolean);
+
+        respDatalist.innerHTML = responsaveis.map(r => `<option value="${r}">`).join('');
+        respInput.disabled = false;
+        respInput.placeholder = "Selecione o responsável...";
+
+        if (responsaveis.length === 1) {
+            respInput.value = responsaveis[0];
+            montarTabela(membrosLotacao, lotSelected);
+        }
+    });
+
+    document.getElementById("selectResponsavel").addEventListener("change", (e) => {
+        const lotacao = document.getElementById("selectLotacao").value;
+        const responsavel = e.target.value;
+        if (!responsavel) { 
+            document.getElementById("areaTabela").classList.add("d-none"); 
+            return; 
+        }
+        const membros = baseGeral.filter(s => 
+            (buscarValorInteligente(s, ["lotacao"]) === lotacao) && 
+            (buscarValorInteligente(s, ["vereador", "responsavel", "diretor"]) === responsavel)
+        );
+        montarTabela(membros, lotacao);
+    });
+
+    function montarTabela(servidores, lotacao) {
+        const tbody = document.getElementById("tabelaBody");
+        tbody.innerHTML = "";
+        document.getElementById("spanLotacao").textContent = lotacao;
+
+        // Calcula o último dia do mês selecionado
+        const mesAno = document.getElementById("inputMesAno").value;
+        const [anoStr, mesStr] = mesAno.split('-');
+        const diasNoMes = new Date(parseInt(anoStr), parseInt(mesStr), 0).getDate();
+        const periodoSugerido = `01 a ${diasNoMes}`;
+
+        servidores.forEach((servidor, i) => {
+            const mat = buscarValorInteligente(servidor, ["matricula"]);
+            const nome = buscarValorInteligente(servidor, ["nome"]);
+            
+            // Puxando dados prévios se houver (útil se a planilha tiver esses dados)
+            const per = buscarValorInteligente(servidor, ["periodo"]) || periodoSugerido;
+            const fer = buscarValorInteligente(servidor, ["ferias"]);
+            const fal = buscarValorInteligente(servidor, ["falta"]);
+            const ate = buscarValorInteligente(servidor, ["atestado", "afastamento"]);
+            const parcial = (fer.trim() !== "" || fal.trim() !== "" || ate.trim() !== "");
+
+            tbody.innerHTML += `
+                <tr id="linha-${i}">
+                    <td><input class="form-check-input border-secondary check-servidor" type="checkbox" id="check-${i}" checked onclick="limparErroDaLinha(${i})"></td>
+                    <td class="text-secondary fw-bold text-start mat-valor">${mat}</td>
+                    <td class="text-dark text-start">${nome}</td>
+                    <td class="text-muted text-start small lotacao-valor">${lotacao}</td>
+                    <td><input type="text" class="form-control form-control-sm input-text" id="periodo-${i}" value="${per}" oninput="limparErroDaLinha(${i})"></td>
+                    <td>
+                        <select class="form-select form-select-sm" id="presenca-${i}" onchange="toggleCamposJustificativa(${i}); limparErroDaLinha(${i})">
+                            <option value="integral" ${!parcial ? "selected" : ""}>Integral</option>
+                            <option value="parcial" ${parcial ? "selected" : ""}>Parcial</option>
+                        </select>
+                    </td>
+                    <td><input type="text" class="form-control form-control-sm input-text" id="faltas-${i}" value="${fal}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
+                    <td><input type="text" class="form-control form-control-sm input-text" id="atestados-${i}" value="${ate}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
+                    <td><input type="text" class="form-control form-control-sm input-text" id="ferias-${i}" value="${fer}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
+                </tr>
+            `;
+        });
+        document.getElementById("areaTabela").classList.remove("d-none");
+    }
+
+    window.toggleCamposJustificativa = function(i) {
+        const p = document.getElementById(`presenca-${i}`).value === "integral";
+        [`faltas-${i}`, `atestados-${i}`, `ferias-${i}`].forEach(id => {
+            const el = document.getElementById(id);
+            el.disabled = p;
+            if(p) el.value = "";
+        });
+    }
+
+    window.toggleAllChecks = (s) => document.querySelectorAll('.check-servidor').forEach(c => c.checked = s.checked);
+
+    window.limparErroDaLinha = function(i) {
+        const linha = document.getElementById(`linha-${i}`);
+        if (!linha) return;
+        linha.classList.remove('linha-invalida');
+        ['periodo', 'faltas', 'atestados', 'ferias'].forEach(campo => {
+            const el = document.getElementById(`${campo}-${i}`);
+            if (el) el.classList.remove('input-invalido');
+        });
+    }
+
+    function validarFormulario() {
+        const linhas = document.querySelectorAll("#tabelaBody tr");
+        let valido = true;
+        
+        document.querySelectorAll('.linha-invalida').forEach(l => l.classList.remove('linha-invalida'));
+        document.querySelectorAll('.input-invalido').forEach(el => el.classList.remove('input-invalido'));
+
+        linhas.forEach((tr, i) => {
+            const checkbox = document.getElementById(`check-${i}`);
+            if (!checkbox || !checkbox.checked) return;
+
+            const periodo = document.getElementById(`periodo-${i}`);
+            const presenca = document.getElementById(`presenca-${i}`).value;
+            const faltas = document.getElementById(`faltas-${i}`);
+            const atestados = document.getElementById(`atestados-${i}`);
+            const ferias = document.getElementById(`ferias-${i}`);
+
+            if (!periodo.value.trim()) { 
+                periodo.classList.add('input-invalido'); 
+                valido = false; 
+                tr.classList.add('linha-invalida');
+            }
+            if (presenca === "parcial") {
+                if (!faltas.value.trim() && !atestados.value.trim() && !ferias.value.trim()) {
+                    faltas.classList.add('input-invalido'); 
+                    atestados.classList.add('input-invalido'); 
+                    ferias.classList.add('input-invalido');
+                    valido = false;
+                    tr.classList.add('linha-invalida');
+                }
+            }
+        });
+        return valido;
+    }
+
+    document.getElementById("btnLimpar").addEventListener("click", () => location.reload());
+
+    document.getElementById("btnGerarPDF").addEventListener("click", () => {
+        const mesAno = document.getElementById("inputMesAno").value;
+        const lotacao = document.getElementById("selectLotacao").value;
+        const responsavel = document.getElementById("selectResponsavel").value;
+        const email = document.getElementById("inputEmail").value.trim();
+
+        if(!responsavel || !email.toLowerCase().endsWith("@cmc.pr.gov.br")) return alert("Verifique o responsável e o e-mail institucional!");
+        if(!validarFormulario()) return alert("Existem erros nas linhas destacadas em vermelho. Por favor, preencha o Período e, se for Parcial, preencha a justificativa.");
+
+        const dadosPDF = [];
+        const registrosSalvar = [];
+        
+        document.querySelectorAll("#tabelaBody tr").forEach((tr, i) => {
+            if (document.getElementById(`check-${i}`).checked) {
+                const linha = [
+                    tr.querySelector('.mat-valor').innerText, 
+                    tr.cells[2].innerText, 
+                    tr.querySelector('.lotacao-valor').innerText,
+                    document.getElementById(`periodo-${i}`).value,
+                    document.getElementById(`presenca-${i}`).value.toUpperCase(),
+                    document.getElementById(`faltas-${i}`).value || "-",
+                    document.getElementById(`atestados-${i}`).value || "-",
+                    document.getElementById(`ferias-${i}`).value || "-"
+                ];
+                dadosPDF.push(linha);
+                registrosSalvar.push(linha);
+            }
+        });
+
+        if(dadosPDF.length === 0) return alert("Nenhum Guarda-Mirim selecionado!");
+
+        // 1. Enviar dados silenciosamente para o Apps Script
+        fetch(URL_APPSCRIPT_SALVAR, {
+            method: "POST", mode: "no-cors",
+            body: JSON.stringify({ mesAno, vereador: responsavel, email: email, registros: registrosSalvar })
+        }).catch(err => console.error(err));
+
+        // 2. Gerar PDF
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'mm', 'a4');
+        const [ano, mes] = mesAno.split('-');
+        const mesesNome = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+        const nomeMes = mesesNome[parseInt(mes) - 1];
+
+        // Tenta adicionar a logo (se existir na mesma pasta do GitHub)
+        try {
+            const img = document.getElementById("imgLogo");
+            if (img.complete && img.naturalHeight !== 0) {
+                const ratio = img.naturalWidth / img.naturalHeight;
+                doc.addImage(img, 'PNG', 14, 12, 35, 35/ratio);
+            }
+        } catch(e) {}
+
+        doc.setFontSize(12); doc.setFont("helvetica", "bold");
+        doc.text("FORMULÁRIO DE FREQUÊNCIA DE GUARDAS-MIRINS", 55, 20);
+        
+        doc.setFontSize(10); doc.setFont("helvetica", "normal");
+        doc.text("À", 14, 39);
+        doc.setFont("helvetica", "bold"); doc.text("Diretoria de Gestão de Pessoas (DGEP),", 14, 43);
+        doc.setFont("helvetica", "normal");
+        doc.text(`Informamos a frequência dos Guardas-Mirins relativa ao mês de ${nomeMes} de ${ano}.`, 14, 50);
+        
+        doc.setFont("helvetica", "bold");
+        doc.text(`Lotação: ${lotacao}`, 14, 63); 
+        doc.text(`Responsável: ${responsavel}`, 14, 68);
+
+        doc.autoTable({
+            startY: 75, theme: 'grid',
+            headStyles: { fillColor: [230, 230, 230], textColor: [0,0,0], fontStyle: 'bold', halign: 'center' },
+            head: [['Matrícula', 'Nome', 'Lotação', 'Período', 'Presença', 'Faltas', 'Atestados/\nAfastamentos*', 'Férias']],
+            body: dadosPDF, styles: { fontSize: 7.5, halign: 'center', valign: 'middle' },
+            columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 1: { halign: 'left', fontStyle: 'normal' }, 2: { halign: 'left', fontStyle: 'italic', cellWidth: 25 } },
+            margin: { bottom: 20 },
+            didDrawPage: (d) => {
+                doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
+                doc.text(`Câmara Municipal de Curitiba – Frequência Guardas-Mirins – ${nomeMes}/${ano}`, 14, 287);
+            }
+        });
+
+        let finalY = doc.lastAutoTable.finalY + 8;
+        if (finalY + 60 > 275) { doc.addPage(); finalY = 20; }
+
+        doc.setFontSize(8); doc.setFont("helvetica", "italic"); doc.setTextColor(0, 0, 0);
+        doc.text("*Em caso de afastamento por motivos de saúde superior a 3 dias, enviar o atestado à Saúde Ocupacional \npor meio de Comunicado específico do SPAE.", 14, finalY);
+
+        doc.setFontSize(10); doc.setFont("helvetica", "normal");
+        doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 14, finalY + 15);
+        doc.text("____________________________________________________", 105, finalY + 30, { align: 'center' });
+        doc.text("Assinatura do Responsável", 105, finalY + 35, { align: 'center' });
+        doc.setFont("helvetica", "bold"); doc.text(responsavel, 105, finalY + 40, { align: 'center' });
+        
+        doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
+        doc.text(`Gerado por: ${email}`, 105, finalY + 46, { align: 'center' });
+
+        doc.save(`Frequencia_GuardaMirim_${lotacao.replace(/\s+/g, '_')}_${mes}_${ano}.pdf`);
+        
+        // Redirecionamento 
+        setTimeout(() => {
+            window.open(LINK_FORMS_ENVIO, "_blank");
+            alert("✅ Relatório baixado!\n\nOs dados foram enviados para a base. Anexe o PDF gerado na aba do formulário que acabou de abrir.");
+        }, 800);
+    });
+</script>
+
+</body>
+</html>
