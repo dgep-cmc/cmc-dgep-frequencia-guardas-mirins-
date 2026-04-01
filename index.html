@@ -14,7 +14,7 @@
     <style>
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .card { border: none; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .logo-camara { max-height: 80px; object-fit: contain; }
+        .logo-camara { max-height: 100px; width: auto; object-fit: contain; }
         
         .input-text { text-align: center; font-size: 0.85rem; transition: all 0.2s; }
         .input-text:disabled { background-color: #e9ecef; border-color: transparent; }
@@ -27,7 +27,7 @@
         .col-controle { min-width: 130px; }
         
         .form-check-input { cursor: pointer; transform: scale(1.2); }
-        
+
         .input-invalido {
             border-color: #dc3545 !important;
             background-color: #fff5f5 !important;
@@ -36,15 +36,50 @@
         .linha-invalida td {
             background-color: #fff5f5 !important;
         }
+
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast-msg {
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+            animation: slideIn 0.3s ease;
+            max-width: 360px;
+        }
+        .toast-erro    { background-color: #dc3545; }
+        .toast-sucesso { background-color: #198754; }
+        .toast-aviso   { background-color: #fd7e14; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        #inputResponsavel {
+            background-color: #e8f0fb;
+            font-weight: 600;
+            color: #003580;
+        }
     </style>
 </head>
 <body>
+
+<div id="toast-container"></div>
 
 <div class="container-fluid mt-4 mb-5 px-4">
     <div class="card p-4 p-md-5">
         
         <div class="text-center border-bottom mb-4 pb-4">
-            <img id="imgLogo" src="logo_cmc.png" alt="Logo CMC" class="logo-camara mb-3" onerror="this.style.display='none';">
+            <img id="imgLogo" src="https://i.imgur.com/eB442U3.png" alt="Logo CMC" class="logo-camara mb-3" crossorigin="anonymous">
             <h2 class="text-primary fw-bold mb-2">Formulário de Frequência</h2>
             
             <div class="mb-4">
@@ -52,6 +87,12 @@
             </div>
             
             <div id="statusConexao" class="badge bg-secondary p-2">Aguardando inicialização...</div>
+        </div>
+
+        <div id="areaFallback" class="alert alert-warning d-none mb-4 shadow-sm">
+            <h6 class="fw-bold">⚠️ A conexão automática foi bloqueada.</h6>
+            <p class="mb-2 small">Baixe a planilha como CSV e faça o upload abaixo:</p>
+            <input type="file" id="inputArquivoCSV" accept=".csv" class="form-control form-control-sm w-50">
         </div>
 
         <div class="row mb-4 bg-light p-3 border rounded mx-0">
@@ -117,12 +158,21 @@
 </div>
 
 <script>
-    // LINKS OFICIAIS INSERIDOS
+    // LINKS OFICIAIS ATUALIZADOS
     const LINK_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTbqmhmA9KzuqmzRJ0KBmmFd_8VzLHYb6MrfpdUIX1ZvQ1tmbG1dxM5ixc4qDqMMXHvNU2gqWwuDmuS/pub?gid=0&single=true&output=csv";
-    const URL_APPSCRIPT_SALVAR = "https://script.google.com/macros/s/AKfycbziszNJQ1bYkn1mpGtAI9Rh2o0yizdvplse9by1cp5dpmMl94Ff0ZxXFLsvCEvtdZKM/exec";
+    const URL_APPSCRIPT_SALVAR = "https://script.google.com/macros/s/AKfycbzDBtYCyM_1xGUU8-Qljsc1uDrCXro0bx_BQ8VscOX8tJAx2OlJfJsL2BQXW2S1nkY0/exec";
     const LINK_FORMS_ENVIO = "https://docs.google.com/forms/d/e/1FAIpQLScYMH35I5YnGv30gx2Gtvt7ZdNyn4P_ZBC6pGu_KqpUu5OWaQ/viewform?usp=header";
 
     let baseGeral = [];
+
+    function mostrarToast(mensagem, tipo = 'aviso') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast-msg toast-${tipo}`;
+        toast.textContent = mensagem;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
         const data = new Date();
@@ -145,78 +195,108 @@
     }
 
     function tentaConectarPlanilha() {
+        const status = document.getElementById("statusConexao");
+        status.className = "badge bg-info p-2";
+        status.innerHTML = "Conectando ao banco de dados...";
         Papa.parse(LINK_CSV + "&t=" + new Date().getTime(), {
             download: true,
             header: true,
             skipEmptyLines: true,
             complete: function(results) {
-                if (results.data) {
+                if (results.data && results.data.length > 0) {
                     baseGeral = results.data;
                     popularLotacoes();
-                    document.getElementById("statusConexao").className = "badge bg-success p-2";
-                    document.getElementById("statusConexao").innerHTML = "✓ Base carregada com sucesso";
-                    setTimeout(() => { document.getElementById("statusConexao").style.display = 'none'; }, 3000);
+                    status.className = "badge bg-success p-2";
+                    status.innerHTML = "✓ Base carregada com sucesso";
+                    setTimeout(() => { status.style.display = 'none'; }, 3000);
+                } else {
+                    falhaConexao();
                 }
             },
             error: function(error) {
                 console.error("Erro no PapaParse:", error);
-                document.getElementById("statusConexao").className = "badge bg-danger p-2";
-                document.getElementById("statusConexao").innerHTML = "⚠ Falha ao carregar a base";
+                falhaConexao();
             }
         });
     }
+
+    function falhaConexao() {
+        const status = document.getElementById("statusConexao");
+        status.className = "badge bg-danger p-2";
+        status.innerHTML = "⚠ Falha na conexão";
+        document.getElementById("selectLotacao").placeholder = "Use o upload abaixo";
+        document.getElementById("areaFallback").classList.remove("d-none");
+    }
+
+    document.getElementById("inputArquivoCSV").addEventListener("change", function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        Papa.parse(file, {
+            header: true, skipEmptyLines: true,
+            transformHeader: h => h.trim(),
+            complete: function(results) {
+                baseGeral = results.data;
+                popularLotacoes();
+                document.getElementById("statusConexao").className = "badge bg-success p-2";
+                document.getElementById("statusConexao").innerHTML = "✓ Base carregada por arquivo";
+                document.getElementById("areaFallback").classList.add("d-none");
+            }
+        });
+    });
 
     function popularLotacoes() {
         const lotacoes = [...new Set(baseGeral.map(item => buscarValorInteligente(item, ["lotacao"])))].filter(Boolean).sort();
         const datalist = document.getElementById("listaLotacoesDatalist");
         datalist.innerHTML = lotacoes.map(l => `<option value="${l}">`).join('');
-        document.getElementById("selectLotacao").disabled = false;
+        
+        const selectLotacao = document.getElementById("selectLotacao");
+        selectLotacao.disabled = false;
+
+        selectLotacao.addEventListener('input', function() {
+            const val = this.value;
+            if(lotacoes.includes(val)) {
+                popularResponsaveis(val);
+            } else {
+                document.getElementById("selectResponsavel").disabled = true;
+                document.getElementById("selectResponsavel").value = "";
+                document.getElementById("areaTabela").classList.add("d-none");
+            }
+        });
     }
 
-    document.getElementById("selectLotacao").addEventListener("change", (e) => {
-        const lotSelected = e.target.value;
-        const respInput = document.getElementById("selectResponsavel");
-        const respDatalist = document.getElementById("listaResponsaveisDatalist");
+    function popularResponsaveis(lotacaoSelecionada) {
+        const estagiariosLotacao = baseGeral.filter(s => buscarValorInteligente(s, ["lotacao"]) === lotacaoSelecionada);
+        const responsaveis = [...new Set(estagiariosLotacao.map(s => buscarValorInteligente(s, ["responsavel", "vereador", "diretor"])))].filter(Boolean).sort();
         
-        respDatalist.innerHTML = "";
-        respInput.value = "";
+        const datalist = document.getElementById("listaResponsaveisDatalist");
+        datalist.innerHTML = responsaveis.map(r => `<option value="${r}">`).join('');
+        
+        const selectResponsavel = document.getElementById("selectResponsavel");
+        selectResponsavel.disabled = false;
+        selectResponsavel.value = ""; 
         document.getElementById("areaTabela").classList.add("d-none");
 
-        if (!lotSelected) return;
-
-        const membrosLotacao = baseGeral.filter(s => buscarValorInteligente(s, ["lotacao"]) === lotSelected);
-        const responsaveis = [...new Set(membrosLotacao.map(s => buscarValorInteligente(s, ["vereador", "responsavel", "diretor"])))].filter(Boolean);
-
-        respDatalist.innerHTML = responsaveis.map(r => `<option value="${r}">`).join('');
-        respInput.disabled = false;
-        respInput.placeholder = "Selecione o responsável...";
-
         if (responsaveis.length === 1) {
-            respInput.value = responsaveis[0];
-            montarTabela(membrosLotacao, lotSelected);
+            selectResponsavel.value = responsaveis[0];
+            montarTabela(estagiariosLotacao, lotacaoSelecionada, responsaveis[0]);
         }
-    });
 
-    document.getElementById("selectResponsavel").addEventListener("change", (e) => {
-        const lotacao = document.getElementById("selectLotacao").value;
-        const responsavel = e.target.value;
-        if (!responsavel) { 
-            document.getElementById("areaTabela").classList.add("d-none"); 
-            return; 
-        }
-        const membros = baseGeral.filter(s => 
-            (buscarValorInteligente(s, ["lotacao"]) === lotacao) && 
-            (buscarValorInteligente(s, ["vereador", "responsavel", "diretor"]) === responsavel)
-        );
-        montarTabela(membros, lotacao);
-    });
+        selectResponsavel.addEventListener('input', function() {
+            const val = this.value;
+            if(responsaveis.includes(val)) {
+                 const membrosResp = estagiariosLotacao.filter(s => buscarValorInteligente(s, ["responsavel", "vereador", "diretor"]) === val);
+                 montarTabela(membrosResp, lotacaoSelecionada, val);
+            } else {
+                 document.getElementById("areaTabela").classList.add("d-none");
+            }
+        });
+    }
 
     function montarTabela(servidores, lotacao) {
         const tbody = document.getElementById("tabelaBody");
         tbody.innerHTML = "";
         document.getElementById("spanLotacao").textContent = lotacao;
 
-        // Calcula o último dia do mês selecionado
         const mesAno = document.getElementById("inputMesAno").value;
         const [anoStr, mesStr] = mesAno.split('-');
         const diasNoMes = new Date(parseInt(anoStr), parseInt(mesStr), 0).getDate();
@@ -226,7 +306,6 @@
             const mat = buscarValorInteligente(servidor, ["matricula"]);
             const nome = buscarValorInteligente(servidor, ["nome"]);
             
-            // Puxando dados prévios se houver (útil se a planilha tiver esses dados)
             const per = buscarValorInteligente(servidor, ["periodo"]) || periodoSugerido;
             const fer = buscarValorInteligente(servidor, ["ferias"]);
             const fal = buscarValorInteligente(servidor, ["falta"]);
@@ -283,15 +362,21 @@
         document.querySelectorAll('.linha-invalida').forEach(l => l.classList.remove('linha-invalida'));
         document.querySelectorAll('.input-invalido').forEach(el => el.classList.remove('input-invalido'));
 
+        let peloMenosUmSelecionado = false;
+
         linhas.forEach((tr, i) => {
             const checkbox = document.getElementById(`check-${i}`);
             if (!checkbox || !checkbox.checked) return;
+            
+            peloMenosUmSelecionado = true;
 
+            const nome = tr.cells[2].innerText.trim();
             const periodo = document.getElementById(`periodo-${i}`);
             const presenca = document.getElementById(`presenca-${i}`).value;
             const faltas = document.getElementById(`faltas-${i}`);
             const atestados = document.getElementById(`atestados-${i}`);
             const ferias = document.getElementById(`ferias-${i}`);
+            const errosLinha = [];
 
             if (!periodo.value.trim()) { 
                 periodo.classList.add('input-invalido'); 
@@ -308,6 +393,12 @@
                 }
             }
         });
+        
+        if (!peloMenosUmSelecionado) {
+             mostrarToast("Selecione pelo menos um membro na tabela.", "aviso");
+             return false;
+        }
+
         return valido;
     }
 
@@ -316,7 +407,7 @@
     document.getElementById("btnGerarPDF").addEventListener("click", () => {
         const mesAno = document.getElementById("inputMesAno").value;
         const lotacao = document.getElementById("selectLotacao").value;
-        const responsavel = document.getElementById("selectResponsavel").value;
+        const responsavel = document.getElementById("selectResponsavel").classList.contains("d-none") ? document.getElementById("inputResponsavel").value.trim() : document.getElementById("selectResponsavel").value;
         const email = document.getElementById("inputEmail").value.trim();
 
         if(!responsavel || !email.toLowerCase().endsWith("@cmc.pr.gov.br")) return alert("Verifique o responsável e o e-mail institucional!");
@@ -344,76 +435,115 @@
 
         if(dadosPDF.length === 0) return alert("Nenhum Guarda-Mirim selecionado!");
 
-        // 1. Enviar dados silenciosamente para o Apps Script
+        const btn = document.getElementById("btnGerarPDF");
+        const textoOriginal = btn.innerHTML;
+        btn.innerHTML = "⏳ Salvando dados...";
+        btn.disabled = true;
+
+        const pacoteDeDados = {
+            mesAno: mesAno,
+            vereador: responsavel,
+            email: email,
+            registros: registrosSalvar
+        };
+
+        // Envia para o Apps Script usando POST (esperando a resposta)
         fetch(URL_APPSCRIPT_SALVAR, {
-            method: "POST", mode: "no-cors",
-            body: JSON.stringify({ mesAno, vereador: responsavel, email: email, registros: registrosSalvar })
-        }).catch(err => console.error(err));
+            method: "POST",
+            body: JSON.stringify(pacoteDeDados)
+        })
+        .then(response => response.json()) 
+        .then(resultado => {
+            if(resultado.status === "sucesso") {
+                console.log("Dados salvos na planilha com sucesso!");
+                
+                btn.innerHTML = "⏳ Gerando PDF...";
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const [ano, mes] = mesAno.split('-');
+                const mesesNome = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+                const nomeMes = mesesNome[parseInt(mes) - 1];
 
-        // 2. Gerar PDF
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF('p', 'mm', 'a4');
-        const [ano, mes] = mesAno.split('-');
-        const mesesNome = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-        const nomeMes = mesesNome[parseInt(mes) - 1];
+                try {
+                    const img = document.getElementById("imgLogo");
+                    if (img.complete && img.naturalHeight !== 0) {
+                        const ratio = img.naturalWidth / img.naturalHeight;
+                        doc.addImage(img, 'PNG', 14, 12, 35, 35/ratio);
+                    }
+                } catch(e) {}
 
-        // Tenta adicionar a logo (se existir na mesma pasta do GitHub)
-        try {
-            const img = document.getElementById("imgLogo");
-            if (img.complete && img.naturalHeight !== 0) {
-                const ratio = img.naturalWidth / img.naturalHeight;
-                doc.addImage(img, 'PNG', 14, 12, 35, 35/ratio);
+                doc.setFontSize(12); doc.setFont("helvetica", "bold");
+                doc.text("FORMULÁRIO DE FREQUÊNCIA DE GUARDAS-MIRINS", 55, 20);
+                
+                doc.setFontSize(10); doc.setFont("helvetica", "normal");
+                doc.text("À", 14, 39);
+                doc.setFont("helvetica", "bold"); doc.text("Diretoria de Gestão de Pessoas (DGEP),", 14, 43);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Informamos a frequência dos Guardas-Mirins relativa ao mês de ${nomeMes} de ${ano}.`, 14, 50);
+                
+                doc.setFont("helvetica", "bold");
+                doc.text(`Lotação: ${lotacao}`, 14, 63); 
+                doc.text(`Responsável: ${responsavel}`, 14, 68);
+
+                doc.autoTable({
+                    startY: 75, theme: 'grid',
+                    headStyles: { fillColor: [230, 230, 230], textColor: [0,0,0], fontStyle: 'bold', halign: 'center' },
+                    head: [['Matrícula', 'Nome', 'Lotação', 'Período', 'Presença', 'Faltas', 'Atestados/\nAfastamentos*', 'Férias']],
+                    body: dadosPDF, styles: { fontSize: 7.5, halign: 'center', valign: 'middle' },
+                    columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 1: { halign: 'left', fontStyle: 'normal' }, 2: { halign: 'left', fontStyle: 'italic', cellWidth: 25 } },
+                    margin: { bottom: 20 },
+                    didDrawPage: (d) => {
+                        doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
+                        doc.text(`Câmara Municipal de Curitiba – Frequência Guardas-Mirins – ${nomeMes}/${ano}`, 14, 287);
+                    }
+                });
+
+                let finalY = doc.lastAutoTable.finalY + 8;
+                if (finalY + 60 > 275) { doc.addPage(); finalY = 20; }
+
+                doc.setFontSize(8); doc.setFont("helvetica", "italic"); doc.setTextColor(0, 0, 0);
+                doc.text("*Em caso de afastamento por motivos de saúde superior a 3 dias, enviar o atestado à Saúde Ocupacional \npor meio de Comunicado específico do SPAE.", 14, finalY);
+
+                doc.setFontSize(10); doc.setFont("helvetica", "normal");
+                doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 14, finalY + 15);
+                doc.text("____________________________________________________", 105, finalY + 30, { align: 'center' });
+                doc.text("Assinatura do Responsável", 105, finalY + 35, { align: 'center' });
+                doc.setFont("helvetica", "bold"); doc.text(responsavel, 105, finalY + 40, { align: 'center' });
+                
+                doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
+                doc.text(`Gerado por: ${email}`, 105, finalY + 46, { align: 'center' });
+
+                doc.save(`Frequencia_GuardaMirim_${lotacao.replace(/\s+/g, '_')}_${mes}_${ano}.pdf`);
+                
+                btn.innerHTML = "🔗 Passo Final: Clique aqui para abrir o Formulário e Anexar";
+                btn.classList.remove("btn-success");
+                btn.classList.add("btn-primary");
+                btn.disabled = false;
+                
+                const novoBtn = btn.cloneNode(true);
+                btn.parentNode.replaceChild(novoBtn, btn);
+                
+                novoBtn.addEventListener("click", () => {
+                    window.open(LINK_FORMS_ENVIO, "_blank");
+                    mostrarToast("Lembre-se de anexar o PDF que você acabou de baixar!", "aviso");
+                });
+
+                mostrarToast("✅ PDF gerado com sucesso! Clique no botão azul para enviar o anexo.", "sucesso");
+
+            } else {
+                console.error("Erro reportado pelo Apps Script:", resultado.mensagem);
+                alert("Erro ao salvar os dados: " + (resultado.mensagem || "Erro desconhecido."));
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
             }
-        } catch(e) {}
-
-        doc.setFontSize(12); doc.setFont("helvetica", "bold");
-        doc.text("FORMULÁRIO DE FREQUÊNCIA DE GUARDAS-MIRINS", 55, 20);
-        
-        doc.setFontSize(10); doc.setFont("helvetica", "normal");
-        doc.text("À", 14, 39);
-        doc.setFont("helvetica", "bold"); doc.text("Diretoria de Gestão de Pessoas (DGEP),", 14, 43);
-        doc.setFont("helvetica", "normal");
-        doc.text(`Informamos a frequência dos Guardas-Mirins relativa ao mês de ${nomeMes} de ${ano}.`, 14, 50);
-        
-        doc.setFont("helvetica", "bold");
-        doc.text(`Lotação: ${lotacao}`, 14, 63); 
-        doc.text(`Responsável: ${responsavel}`, 14, 68);
-
-        doc.autoTable({
-            startY: 75, theme: 'grid',
-            headStyles: { fillColor: [230, 230, 230], textColor: [0,0,0], fontStyle: 'bold', halign: 'center' },
-            head: [['Matrícula', 'Nome', 'Lotação', 'Período', 'Presença', 'Faltas', 'Atestados/\nAfastamentos*', 'Férias']],
-            body: dadosPDF, styles: { fontSize: 7.5, halign: 'center', valign: 'middle' },
-            columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 1: { halign: 'left', fontStyle: 'normal' }, 2: { halign: 'left', fontStyle: 'italic', cellWidth: 25 } },
-            margin: { bottom: 20 },
-            didDrawPage: (d) => {
-                doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
-                doc.text(`Câmara Municipal de Curitiba – Frequência Guardas-Mirins – ${nomeMes}/${ano}`, 14, 287);
-            }
+        })
+        .catch(erro => {
+            console.error("Falha na comunicação (fetch):", erro);
+            alert("Erro de comunicação com o servidor. O PDF será gerado, mas os dados podem não ter sido salvos. Erro detalhado: " + erro);
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
         });
-
-        let finalY = doc.lastAutoTable.finalY + 8;
-        if (finalY + 60 > 275) { doc.addPage(); finalY = 20; }
-
-        doc.setFontSize(8); doc.setFont("helvetica", "italic"); doc.setTextColor(0, 0, 0);
-        doc.text("*Em caso de afastamento por motivos de saúde superior a 3 dias, enviar o atestado à Saúde Ocupacional \npor meio de Comunicado específico do SPAE.", 14, finalY);
-
-        doc.setFontSize(10); doc.setFont("helvetica", "normal");
-        doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 14, finalY + 15);
-        doc.text("____________________________________________________", 105, finalY + 30, { align: 'center' });
-        doc.text("Assinatura do Responsável", 105, finalY + 35, { align: 'center' });
-        doc.setFont("helvetica", "bold"); doc.text(responsavel, 105, finalY + 40, { align: 'center' });
-        
-        doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
-        doc.text(`Gerado por: ${email}`, 105, finalY + 46, { align: 'center' });
-
-        doc.save(`Frequencia_GuardaMirim_${lotacao.replace(/\s+/g, '_')}_${mes}_${ano}.pdf`);
-        
-        // Redirecionamento 
-        setTimeout(() => {
-            window.open(LINK_FORMS_ENVIO, "_blank");
-            alert("✅ Relatório baixado!\n\nOs dados foram enviados para a base. Anexe o PDF gerado na aba do formulário que acabou de abrir.");
-        }, 800);
     });
 </script>
 
