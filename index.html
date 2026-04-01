@@ -14,7 +14,7 @@
     <style>
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .card { border: none; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .logo-camara { max-height: 100px; width: auto; object-fit: contain; }
+        .logo-camara { max-height: 80px; object-fit: contain; }
         
         .input-text { text-align: center; font-size: 0.85rem; transition: all 0.2s; }
         .input-text:disabled { background-color: #e9ecef; border-color: transparent; }
@@ -79,7 +79,7 @@
     <div class="card p-4 p-md-5">
         
         <div class="text-center border-bottom mb-4 pb-4">
-            <img id="imgLogo" src="https://i.imgur.com/eB442U3.png" alt="Logo CMC" class="logo-camara mb-3" crossorigin="anonymous">
+            <img id="imgLogo" src="logo_cmc.png" alt="Logo CMC" class="logo-camara mb-3" onerror="this.style.display='none';">
             <h2 class="text-primary fw-bold mb-2">Formulário de Frequência</h2>
             
             <div class="mb-4">
@@ -136,7 +136,7 @@
                             <th class="col-periodo">Período</th>
                             <th class="col-presenca">Presença</th>
                             <th class="col-controle">Faltas</th>
-                            <th class="col-controle">Atestados/Afastamentos*</th>
+                            <th class="col-controle">Atestados/<br>Afastamentos*</th>
                             <th class="col-controle">Férias</th>
                         </tr>
                     </thead>
@@ -158,10 +158,12 @@
 </div>
 
 <script>
-    // LINKS OFICIAIS ATUALIZADOS
-    const LINK_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTbqmhmA9KzuqmzRJ0KBmmFd_8VzLHYb6MrfpdUIX1ZvQ1tmbG1dxM5ixc4qDqMMXHvNU2gqWwuDmuS/pub?gid=0&single=true&output=csv";
-    const URL_APPSCRIPT_SALVAR = "https://script.google.com/macros/s/AKfycbzDBtYCyM_1xGUU8-Qljsc1uDrCXro0bx_BQ8VscOX8tJAx2OlJfJsL2BQXW2S1nkY0/exec";
-    const LINK_FORMS_ENVIO = "https://docs.google.com/forms/d/e/1FAIpQLScYMH35I5YnGv30gx2Gtvt7ZdNyn4P_ZBC6pGu_KqpUu5OWaQ/viewform?usp=header";
+    // ==========================================
+    // ⚠️ ATENÇÃO: COLOQUE SEUS LINKS AQUI ⚠️
+    // ==========================================
+    const LINK_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTbqmhmA9KzuqmzRJ0KBmmFd_8VzLHYb6MrfpdUIX1ZvQ1tmbG1dxM5ixc4qDqMMXHvNU2gqWwuDmuS/pub?gid=0&single=true&output=csv"; // Link "Publicar na Web" em formato CSV
+    const URL_APPSCRIPT_SALVAR = "https://script.google.com/macros/s/AKfycbziszNJQ1bYkn1mpGtAI9Rh2o0yizdvplse9by1cp5dpmMl94Ff0ZxXFLsvCEvtdZKM/exec"; // URL do seu Web App no Apps Script
+    const LINK_FORMS_ENVIO = "https://docs.google.com/forms/d/e/1FAIpQLScYMH35I5YnGv30gx2Gtvt7ZdNyn4P_ZBC6pGu_KqpUu5OWaQ/viewform?usp=header"; // Link do formulário do Google para anexar o PDF
 
     let baseGeral = [];
 
@@ -292,7 +294,7 @@
         });
     }
 
-    function montarTabela(servidores, lotacao) {
+    function montarTabela(servidores, lotacao, responsavel) {
         const tbody = document.getElementById("tabelaBody");
         tbody.innerHTML = "";
         document.getElementById("spanLotacao").textContent = lotacao;
@@ -314,20 +316,20 @@
 
             tbody.innerHTML += `
                 <tr id="linha-${i}">
-                    <td><input class="form-check-input border-secondary check-servidor" type="checkbox" id="check-${i}" checked onclick="limparErroDaLinha(${i})"></td>
+                    <td class="align-middle"><input class="form-check-input border-secondary check-servidor" type="checkbox" id="check-${i}" checked onclick="verificarChecksIndividuais(); limparErroDaLinha(${i})"></td>
                     <td class="text-secondary fw-bold text-start mat-valor">${mat}</td>
                     <td class="text-dark text-start">${nome}</td>
                     <td class="text-muted text-start small lotacao-valor">${lotacao}</td>
-                    <td><input type="text" class="form-control form-control-sm input-text" id="periodo-${i}" value="${per}" oninput="limparErroDaLinha(${i})"></td>
+                    <td><input type="text" class="form-control form-control-sm input-text border-secondary mx-auto w-100" id="periodo-${i}" value="${per}" oninput="limparErroDaLinha(${i})"></td>
                     <td>
-                        <select class="form-select form-select-sm" id="presenca-${i}" onchange="toggleCamposJustificativa(${i}); limparErroDaLinha(${i})">
+                        <select class="form-select form-select-sm border-secondary w-100" id="presenca-${i}" onchange="toggleCamposJustificativa(${i}); limparErroDaLinha(${i})">
                             <option value="integral" ${!parcial ? "selected" : ""}>Integral</option>
                             <option value="parcial" ${parcial ? "selected" : ""}>Parcial</option>
                         </select>
                     </td>
-                    <td><input type="text" class="form-control form-control-sm input-text" id="faltas-${i}" value="${fal}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
-                    <td><input type="text" class="form-control form-control-sm input-text" id="atestados-${i}" value="${ate}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
-                    <td><input type="text" class="form-control form-control-sm input-text" id="ferias-${i}" value="${fer}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
+                    <td><input type="text" class="form-control form-control-sm input-text border-secondary mx-auto w-100" id="faltas-${i}" value="${fal}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
+                    <td><input type="text" class="form-control form-control-sm input-text border-secondary mx-auto w-100" id="atestados-${i}" value="${ate}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
+                    <td><input type="text" class="form-control form-control-sm input-text border-secondary mx-auto w-100" id="ferias-${i}" value="${fer}" ${parcial ? '' : 'disabled'} oninput="limparErroDaLinha(${i})"></td>
                 </tr>
             `;
         });
@@ -344,6 +346,11 @@
     }
 
     window.toggleAllChecks = (s) => document.querySelectorAll('.check-servidor').forEach(c => c.checked = s.checked);
+    
+    window.verificarChecksIndividuais = function() {
+        const checkboxes = document.querySelectorAll('.check-servidor');
+        document.getElementById("checkAll").checked = Array.from(checkboxes).every(chk => chk.checked);
+    }
 
     window.limparErroDaLinha = function(i) {
         const linha = document.getElementById(`linha-${i}`);
@@ -392,6 +399,10 @@
                     tr.classList.add('linha-invalida');
                 }
             }
+            if (errosLinha.length > 0) {
+                valido = false; tr.classList.add('linha-invalida');
+                erros.push(`<strong>${nome}</strong>: ${errosLinha.join("; ")}`);
+            }
         });
         
         if (!peloMenosUmSelecionado) {
@@ -407,7 +418,7 @@
     document.getElementById("btnGerarPDF").addEventListener("click", () => {
         const mesAno = document.getElementById("inputMesAno").value;
         const lotacao = document.getElementById("selectLotacao").value;
-        const responsavel = document.getElementById("selectResponsavel").classList.contains("d-none") ? document.getElementById("inputResponsavel").value.trim() : document.getElementById("selectResponsavel").value;
+        const responsavel = document.getElementById("selectResponsavel").value;
         const email = document.getElementById("inputEmail").value.trim();
 
         if(!responsavel || !email.toLowerCase().endsWith("@cmc.pr.gov.br")) return alert("Verifique o responsável e o e-mail institucional!");
@@ -421,7 +432,7 @@
                 const linha = [
                     tr.querySelector('.mat-valor').innerText, 
                     tr.cells[2].innerText, 
-                    tr.querySelector('.lotacao-valor').innerText,
+                    lotacao,
                     document.getElementById(`periodo-${i}`).value,
                     document.getElementById(`presenca-${i}`).value.toUpperCase(),
                     document.getElementById(`faltas-${i}`).value || "-",
@@ -435,115 +446,76 @@
 
         if(dadosPDF.length === 0) return alert("Nenhum Guarda-Mirim selecionado!");
 
-        const btn = document.getElementById("btnGerarPDF");
-        const textoOriginal = btn.innerHTML;
-        btn.innerHTML = "⏳ Salvando dados...";
-        btn.disabled = true;
-
-        const pacoteDeDados = {
-            mesAno: mesAno,
-            vereador: responsavel,
-            email: email,
-            registros: registrosSalvar
-        };
-
-        // Envia para o Apps Script usando POST (esperando a resposta)
+        // 1. Enviar para o Apps Script (Modo "no-cors" como no original)
         fetch(URL_APPSCRIPT_SALVAR, {
-            method: "POST",
-            body: JSON.stringify(pacoteDeDados)
-        })
-        .then(response => response.json()) 
-        .then(resultado => {
-            if(resultado.status === "sucesso") {
-                console.log("Dados salvos na planilha com sucesso!");
-                
-                btn.innerHTML = "⏳ Gerando PDF...";
-                
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF('p', 'mm', 'a4');
-                const [ano, mes] = mesAno.split('-');
-                const mesesNome = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-                const nomeMes = mesesNome[parseInt(mes) - 1];
+            method: "POST", mode: "no-cors",
+            body: JSON.stringify({ mesAno, vereador: responsavel, email: email, registros: registrosSalvar })
+        }).catch(err => console.error("Erro ao salvar no Sheets:", err));
 
-                try {
-                    const img = document.getElementById("imgLogo");
-                    if (img.complete && img.naturalHeight !== 0) {
-                        const ratio = img.naturalWidth / img.naturalHeight;
-                        doc.addImage(img, 'PNG', 14, 12, 35, 35/ratio);
-                    }
-                } catch(e) {}
+        // 2. Gerar PDF
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'mm', 'a4');
+        const [ano, mes] = mesAno.split('-');
+        const mesesNome = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+        const nomeMes = mesesNome[parseInt(mes) - 1];
 
-                doc.setFontSize(12); doc.setFont("helvetica", "bold");
-                doc.text("FORMULÁRIO DE FREQUÊNCIA DE GUARDAS-MIRINS", 55, 20);
-                
-                doc.setFontSize(10); doc.setFont("helvetica", "normal");
-                doc.text("À", 14, 39);
-                doc.setFont("helvetica", "bold"); doc.text("Diretoria de Gestão de Pessoas (DGEP),", 14, 43);
-                doc.setFont("helvetica", "normal");
-                doc.text(`Informamos a frequência dos Guardas-Mirins relativa ao mês de ${nomeMes} de ${ano}.`, 14, 50);
-                
-                doc.setFont("helvetica", "bold");
-                doc.text(`Lotação: ${lotacao}`, 14, 63); 
-                doc.text(`Responsável: ${responsavel}`, 14, 68);
-
-                doc.autoTable({
-                    startY: 75, theme: 'grid',
-                    headStyles: { fillColor: [230, 230, 230], textColor: [0,0,0], fontStyle: 'bold', halign: 'center' },
-                    head: [['Matrícula', 'Nome', 'Lotação', 'Período', 'Presença', 'Faltas', 'Atestados/\nAfastamentos*', 'Férias']],
-                    body: dadosPDF, styles: { fontSize: 7.5, halign: 'center', valign: 'middle' },
-                    columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 1: { halign: 'left', fontStyle: 'normal' }, 2: { halign: 'left', fontStyle: 'italic', cellWidth: 25 } },
-                    margin: { bottom: 20 },
-                    didDrawPage: (d) => {
-                        doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
-                        doc.text(`Câmara Municipal de Curitiba – Frequência Guardas-Mirins – ${nomeMes}/${ano}`, 14, 287);
-                    }
-                });
-
-                let finalY = doc.lastAutoTable.finalY + 8;
-                if (finalY + 60 > 275) { doc.addPage(); finalY = 20; }
-
-                doc.setFontSize(8); doc.setFont("helvetica", "italic"); doc.setTextColor(0, 0, 0);
-                doc.text("*Em caso de afastamento por motivos de saúde superior a 3 dias, enviar o atestado à Saúde Ocupacional \npor meio de Comunicado específico do SPAE.", 14, finalY);
-
-                doc.setFontSize(10); doc.setFont("helvetica", "normal");
-                doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 14, finalY + 15);
-                doc.text("____________________________________________________", 105, finalY + 30, { align: 'center' });
-                doc.text("Assinatura do Responsável", 105, finalY + 35, { align: 'center' });
-                doc.setFont("helvetica", "bold"); doc.text(responsavel, 105, finalY + 40, { align: 'center' });
-                
-                doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
-                doc.text(`Gerado por: ${email}`, 105, finalY + 46, { align: 'center' });
-
-                doc.save(`Frequencia_GuardaMirim_${lotacao.replace(/\s+/g, '_')}_${mes}_${ano}.pdf`);
-                
-                btn.innerHTML = "🔗 Passo Final: Clique aqui para abrir o Formulário e Anexar";
-                btn.classList.remove("btn-success");
-                btn.classList.add("btn-primary");
-                btn.disabled = false;
-                
-                const novoBtn = btn.cloneNode(true);
-                btn.parentNode.replaceChild(novoBtn, btn);
-                
-                novoBtn.addEventListener("click", () => {
-                    window.open(LINK_FORMS_ENVIO, "_blank");
-                    mostrarToast("Lembre-se de anexar o PDF que você acabou de baixar!", "aviso");
-                });
-
-                mostrarToast("✅ PDF gerado com sucesso! Clique no botão azul para enviar o anexo.", "sucesso");
-
-            } else {
-                console.error("Erro reportado pelo Apps Script:", resultado.mensagem);
-                alert("Erro ao salvar os dados: " + (resultado.mensagem || "Erro desconhecido."));
-                btn.innerHTML = textoOriginal;
-                btn.disabled = false;
+        // Tenta adicionar a logo (se existir na mesma pasta do GitHub)
+        try {
+            const img = document.getElementById("imgLogo");
+            if (img.complete && img.naturalHeight !== 0) {
+                const ratio = img.naturalWidth / img.naturalHeight;
+                doc.addImage(img, 'PNG', 14, 12, 35, 35/ratio);
             }
-        })
-        .catch(erro => {
-            console.error("Falha na comunicação (fetch):", erro);
-            alert("Erro de comunicação com o servidor. O PDF será gerado, mas os dados podem não ter sido salvos. Erro detalhado: " + erro);
-            btn.innerHTML = textoOriginal;
-            btn.disabled = false;
+        } catch(e) {}
+
+        doc.setFontSize(12); doc.setFont("helvetica", "bold");
+        doc.text("FORMULÁRIO DE FREQUÊNCIA DE GUARDAS-MIRINS", 55, 20);
+        
+        doc.setFontSize(10); doc.setFont("helvetica", "normal");
+        doc.text("À", 14, 39);
+        doc.setFont("helvetica", "bold"); doc.text("Diretoria de Gestão de Pessoas (DGEP),", 14, 43);
+        doc.setFont("helvetica", "normal");
+        doc.text(`Informamos a frequência dos Guardas-Mirins relativa ao mês de ${nomeMes} de ${ano}.`, 14, 50);
+        
+        doc.setFont("helvetica", "bold");
+        doc.text(`Lotação: ${lotacao}`, 14, 63); 
+        doc.text(`Responsável: ${responsavel}`, 14, 68);
+
+        doc.autoTable({
+            startY: 75, theme: 'grid',
+            headStyles: { fillColor: [230, 230, 230], textColor: [0,0,0], fontStyle: 'bold', halign: 'center' },
+            head: [['Matrícula', 'Nome', 'Lotação', 'Período', 'Presença', 'Faltas', 'Atestados/\nAfastamentos*', 'Férias']],
+            body: dadosPDF, styles: { fontSize: 7.5, halign: 'center', valign: 'middle' },
+            columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 1: { halign: 'left', fontStyle: 'normal' }, 2: { halign: 'left', fontStyle: 'italic', cellWidth: 25 } },
+            margin: { bottom: 20 },
+            didDrawPage: (d) => {
+                doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
+                doc.text(`Câmara Municipal de Curitiba – Frequência Guardas-Mirins – ${nomeMes}/${ano}`, 14, 287);
+            }
         });
+
+        let finalY = doc.lastAutoTable.finalY + 8;
+        if (finalY + 60 > 275) { doc.addPage(); finalY = 20; }
+
+        doc.setFontSize(8); doc.setFont("helvetica", "italic"); doc.setTextColor(0, 0, 0);
+        doc.text("*Em caso de afastamento por motivos de saúde superior a 3 dias, enviar o atestado à Saúde Ocupacional \npor meio de Comunicado específico do SPAE.", 14, finalY);
+
+        doc.setFontSize(10); doc.setFont("helvetica", "normal");
+        doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 14, finalY + 15);
+        doc.text("____________________________________________________", 105, finalY + 30, { align: 'center' });
+        doc.text("Assinatura do Responsável", 105, finalY + 35, { align: 'center' });
+        doc.setFont("helvetica", "bold"); doc.text(responsavel, 105, finalY + 40, { align: 'center' });
+        
+        doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 100, 100);
+        doc.text(`Gerado por: ${email}`, 105, finalY + 46, { align: 'center' });
+
+        doc.save(`Frequencia_GuardaMirim_${lotacao.replace(/\s+/g, '_')}_${mes}_${ano}.pdf`);
+        
+        // Redirecionamento 
+        setTimeout(() => {
+            window.open(LINK_FORMS_ENVIO, "_blank");
+            alert("✅ Dados enviados com sucesso! Relatório baixado. Anexe o arquivo na aba aberta.");
+        }, 800);
     });
 </script>
 
